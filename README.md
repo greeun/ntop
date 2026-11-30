@@ -76,6 +76,7 @@ Launches the interactive dashboard:
 | `/` | Search/filter processes |
 | `n` | Toggle Node-only view |
 | `s` | Cycle sort column |
+| `r` | Reverse sort direction |
 | `x` | Kill selected process(es) |
 | `K` | Kill process tree |
 | `S` | Open signal picker |
