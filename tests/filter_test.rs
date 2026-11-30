@@ -109,3 +109,47 @@ fn test_node_only_toggle_hides_other_runtimes() {
     assert!(!app.node_only);
     assert_eq!(app.flat_list.len(), 5);
 }
+
+fn flat_pids(app: &App) -> Vec<u32> {
+    app.flat_list.iter().map(|(p, _)| p.pid).collect()
+}
+
+#[test]
+fn test_reverse_sort_reorders_immediately() {
+    let mut app = App::new(Config::default());
+    app.update_processes(vec![
+        server(30, "c", Some(Runtime::Node)),
+        server(10, "a", Some(Runtime::Node)),
+        server(20, "b", Some(Runtime::Node)),
+    ]);
+    assert_eq!(flat_pids(&app), vec![10, 20, 30]);
+
+    // No rescan in between: the view must reflect the new direction now.
+    app.reverse_sort();
+    assert!(!app.sort_ascending);
+    assert_eq!(flat_pids(&app), vec![30, 20, 10]);
+
+    app.reverse_sort();
+    assert_eq!(flat_pids(&app), vec![10, 20, 30]);
+}
+
+#[test]
+fn test_toggle_sort_reorders_immediately() {
+    let mut app = App::new(Config::default());
+    // PID order and name order disagree.
+    app.update_processes(vec![
+        server(1, "zeta", Some(Runtime::Node)),
+        server(2, "alpha", Some(Runtime::Node)),
+        server(3, "mid", Some(Runtime::Node)),
+    ]);
+    assert_eq!(flat_pids(&app), vec![1, 2, 3]);
+
+    // Pid -> Name, ascending, applied without a rescan.
+    app.toggle_sort();
+    assert!(app.sort_ascending);
+    assert_eq!(flat_pids(&app), vec![2, 3, 1]);
+
+    // Then reverse the new column.
+    app.reverse_sort();
+    assert_eq!(flat_pids(&app), vec![1, 3, 2]);
+}

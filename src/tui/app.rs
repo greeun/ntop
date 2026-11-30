@@ -528,7 +528,8 @@ impl App {
         self.detail_scroll = 0;
     }
 
-    /// Toggle sort column and direction.
+    /// Cycle to the next sort column (ascending) and rebuild so the new
+    /// order shows immediately instead of on the next scan tick.
     pub fn toggle_sort(&mut self) {
         let next = self.sort_column.next();
         if next == self.sort_column {
@@ -537,6 +538,13 @@ impl App {
             self.sort_column = next;
             self.sort_ascending = true;
         }
+        self.rebuild_view();
+    }
+
+    /// Flip the sort direction of the current column and rebuild.
+    pub fn reverse_sort(&mut self) {
+        self.sort_ascending = !self.sort_ascending;
+        self.rebuild_view();
     }
 
     /// Toggle the Node-only view filter and rebuild.

@@ -244,7 +244,7 @@ fn handle_normal_key(app: &mut App, key: KeyEvent) {
             return;
         }
         KeyCode::Char('r') => {
-            app.sort_ascending = !app.sort_ascending;
+            app.reverse_sort();
             return;
         }
         KeyCode::Char('+') => {
